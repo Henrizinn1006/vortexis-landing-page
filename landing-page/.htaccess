@@ -1,0 +1,72 @@
+# ════════════════════════════════════════════════════════════
+#  VORTEXIS — Cache policy (Apache / cPanel / Hostinger)
+#
+#  Estratégia (igual à usada por qualquer build tool moderno):
+#   - HTML nunca é servido "cego" do cache do navegador: ele é
+#     sempre revalidado com o servidor antes de ser usado.
+#   - CSS/JS com hash de conteúdo no nome (gerados pelo build.py,
+#     ex: style.9f3a1c2b4d.css) podem ser cacheados por 1 ano sem
+#     risco, porque o nome do arquivo muda sozinho sempre que o
+#     conteúdo muda — nunca existe conflito entre nome e conteúdo.
+#   - Demais arquivos estáticos (imagens, ícones, PDF) usam um
+#     cache curto com revalidação automática via ETag.
+#
+#  Isso elimina a necessidade de qualquer usuário limpar cache,
+#  usar aba anônima ou dar Ctrl+F5 após uma nova publicação.
+# ════════════════════════════════════════════════════════════
+
+# ─── Cabeçalhos de cache ─────────────────────────────────────
+<IfModule mod_headers.c>
+
+  # Fallback: CSS/JS sem hash no nome (ex: se o build.py não foi
+  # rodado). Nunca cacheia "às cegas" — sempre revalida.
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # CSS/JS versionados por hash de conteúdo — imutáveis por definição.
+  # Esta regra vem DEPOIS da genérica acima de propósito: no
+  # mod_headers, quando dois <FilesMatch> batem no mesmo arquivo,
+  # o "Header set" mais recente na ordem do arquivo prevalece.
+  <FilesMatch "\.[0-9a-f]{10}\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  # HTML — sempre revalidado. Garante que o navegador sempre veja
+  # o index.html mais novo, que aponta para os nomes de CSS/JS
+  # (com hash) da versão publicada mais recente.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  # Imagens, ícones e fontes — cache curto (1 dia) + revalidação
+  # automática via ETag. Se o arquivo mudar, o próximo acesso já
+  # recebe a versão nova (o navegador manda uma requisição
+  # condicional e o servidor responde 200 com o conteúdo novo, ou
+  # 304 se nada mudou).
+  <FilesMatch "\.(png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf)$">
+    Header set Cache-Control "public, max-age=86400, must-revalidate"
+  </FilesMatch>
+
+</IfModule>
+
+# ─── ETag: validador para requisições condicionais (304) ─────
+FileETag MTime Size
+
+# ─── Fallback para servidores sem mod_headers ────────────────
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
+  ExpiresByType image/png "access plus 1 day"
+  ExpiresByType image/jpeg "access plus 1 day"
+  ExpiresByType image/svg+xml "access plus 1 day"
+  ExpiresByType image/x-icon "access plus 1 day"
+  ExpiresByType image/webp "access plus 1 day"
+</IfModule>
+
+# ─── Compressão (bônus de performance) ───────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>

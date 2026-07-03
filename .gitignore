@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 npm-debug.log*
 .env
+
+# Build gerado por landing-page/build.py — não versionar, é sempre regenerável
+landing-page/dist/

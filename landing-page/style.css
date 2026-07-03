@@ -85,15 +85,38 @@ nav {
   top: 0; left: 0; right: 0;
   z-index: 1000;
   padding: 20px 0;
-  transition: background 0.3s, backdrop-filter 0.3s, padding 0.3s;
+  transition: padding 0.3s;
+}
+
+/*
+ * O blur/fundo do nav rolado vive num pseudo-elemento em vez de direto
+ * no <nav>. filter/backdrop-filter num ancestral cria um novo containing
+ * block para descendentes position:fixed (o menu mobile .nav-links mora
+ * dentro de <nav>) — isso fazia o menu "quebrar" só depois do scroll,
+ * quando .scrolled aplicava backdrop-filter no <nav>.
+ */
+nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  border-bottom: 1px solid transparent;
+  transition: background 0.3s, backdrop-filter 0.3s, border-color 0.3s;
+  pointer-events: none;
 }
 
 nav.scrolled {
+  padding: 14px 0;
+}
+
+nav.scrolled::before {
   background: rgba(5, 8, 16, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 0;
+  border-bottom-color: var(--border);
 }
 
 .nav-inner {
