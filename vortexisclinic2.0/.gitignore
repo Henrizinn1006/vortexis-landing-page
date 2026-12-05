@@ -1,0 +1,12 @@
+config/contact.php
+config/clinic.php
+config/billing.php
+config/backup-key.txt
+config/hostinger-install.json
+var/
+.tools/
+qa/Inter-variable.ttf
+qa/manual-marca.png
+qa/test-runtime/
+release/
+*.log
