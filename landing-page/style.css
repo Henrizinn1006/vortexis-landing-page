@@ -85,38 +85,15 @@ nav {
   top: 0; left: 0; right: 0;
   z-index: 1000;
   padding: 20px 0;
-  transition: padding 0.3s;
-}
-
-/*
- * O blur/fundo do nav rolado vive num pseudo-elemento em vez de direto
- * no <nav>. filter/backdrop-filter num ancestral cria um novo containing
- * block para descendentes position:fixed (o menu mobile .nav-links mora
- * dentro de <nav>) — isso fazia o menu "quebrar" só depois do scroll,
- * quando .scrolled aplicava backdrop-filter no <nav>.
- */
-nav::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: transparent;
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
-  border-bottom: 1px solid transparent;
-  transition: background 0.3s, backdrop-filter 0.3s, border-color 0.3s;
-  pointer-events: none;
+  transition: background 0.3s, backdrop-filter 0.3s, padding 0.3s;
 }
 
 nav.scrolled {
-  padding: 14px 0;
-}
-
-nav.scrolled::before {
   background: rgba(5, 8, 16, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom-color: var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
 }
 
 .nav-inner {
@@ -1061,15 +1038,24 @@ nav.scrolled::before {
 }
 
 .process-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
+  /* Vidro fosco espelhado / translúcido */
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 45%, rgba(123,44,255,0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 16px;
   padding: 32px;
   position: relative;
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),      /* brilho na borda superior (efeito espelho) */
+    inset 0 0 20px rgba(255, 255, 255, 0.03),
+    0 12px 40px rgba(5, 8, 16, 0.45);
+  transition: border-color 0.35s, transform 0.35s, box-shadow 0.35s;
 }
 
+/* Barra de gradiente no topo (mantida) */
 .process-card::before {
   content: '';
   position: absolute;
@@ -1079,15 +1065,47 @@ nav.scrolled::before {
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.4s ease;
+  z-index: 2;
+}
+
+/* Reflexo diagonal deslizante — o "brilho de vidro" */
+.process-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.10) 45%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.10) 55%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.7s cubic-bezier(.22,.61,.36,1);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .process-card:hover {
-  border-color: rgba(20, 93, 255, 0.3);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 50px rgba(20, 93, 255, 0.1);
+  border-color: rgba(123, 44, 255, 0.35);
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 24px rgba(123, 44, 255, 0.06),
+    0 24px 60px rgba(20, 93, 255, 0.18);
 }
 
 .process-card:hover::before { transform: scaleX(1); }
+
+/* Ao passar o mouse, o reflexo cruza o card */
+.process-card:hover::after { left: 120%; }
+
+/* Conteúdo acima do reflexo */
+.process-card > * { position: relative; z-index: 2; }
 
 .process-card-header {
   display: flex;
